@@ -431,6 +431,7 @@ A different renderer (e.g. an interactive HTML/JS view) implements
 ```bash
 pytest            # 96 tests, ~5 s; rendering tests are skipped if Graphviz is not installed
 pytest -v tests/test_passes.py
+pytest --cov=mgv  # line coverage: 95 % overall, 95–100 % for every pass (needs pytest-cov)
 ```
 
 | file | covers |
@@ -443,6 +444,8 @@ pytest -v tests/test_passes.py
 | `tests/test_render.py` | DOT content (ports, labels, escaping, unknown types, clusters, options); SVG is well-formed XML, contains every node/edge id, highlighted node has `stroke="red"`, others do not; Graphviz errors and missing `dot` |
 | `tests/test_cli_e2e.py` | **end-to-end**: OpenVINO IR → passes → SVG via the Python API, the CLI and the `model_graph_viewer.py` script; config files, `--disable`, option overrides, error messages and exit codes |
 
+Code style: `ruff check .` and `mypy src/mgv` are clean.
+
 Graph transformations are tested on small synthetic graphs (independent of parsing and
 rendering). The OpenVINO tests build their models in code, so no downloads are needed.
 
@@ -450,7 +453,69 @@ rendering). The OpenVINO tests build their models in code, so no downloads are n
 
 ## Performance
 
-PERFORMANCE_PLACEHOLDER
+Measured with `python scripts/benchmark.py --layers 100 160 1000 4000 --repeat 3` (results in [`benchmarks/results.json`](benchmarks/results.json)). Machine: AMD Ryzen AI 7 350 w/ Radeon 860M, 31.1 GB RAM, Windows 11, Python 3.13.13, OpenVINO 2026.5.0, Graphviz 14.1.5. Graph-side timings are the best of 3 runs; Graphviz layout is a single run.
+
+### Real models
+
+| model | nodes / edges | load IR | passes (total) | after passes | DOT text | layout raw | layout simplified |
+|---|---|---|---|---|---|---|---|
+| TinyLlama-1.1B-Chat-v1.0 (fp16) | 3,168 / 3,741 | 169.9 ms | 31.4 ms | 45 / 47 | 39.3 ms | 117 s | 0.36 s |
+| TinyLlama-1.1B-Chat-v1.0 (int8) | 3,921 / 4,494 | 297.7 ms | 35.4 ms | 45 / 47 | 50.6 ms | 89 s | 0.36 s |
+| ResNet-18 | 98 / 105 | 11.4 ms | 0.4 ms | 52 / 59 | 1.3 ms | 0.38 s | 0.37 s |
+| all-MiniLM-L6-v2 | 444 / 489 | 35.8 ms | 2.0 ms | 239 / 278 | 5.5 ms | 0.53 s | 0.51 s |
+
+Per-pass times on TinyLlama fp16 (overview pipeline): `fold-constant-subgraphs` 12.0 ms, `hide-constants` 5.4 ms, `collapse-scopes` 13.6 ms, `detach-high-fanout` 0.4 ms, `highlight` < 0.1 ms.
+TinyLlama: overview pipeline (fold, hide, collapse-scopes, detach-high-fanout, highlight). ResNet-18 and MiniLM: fold + hide + highlight. "layout" is the `dot` subprocess producing SVG; "raw" is the unmodified graph.
+
+### Scalability (synthetic transformer-like graphs)
+
+`benchmark.py` builds graphs with the same structure as a decoder (`layers.N.*` names, weights with fp16 decompression, residual connections, shared inputs), so sizes can go well beyond the real models.
+
+| nodes / edges | build | copy | topo. order | hide-constants | fold + hide | group-scopes | overview pipeline | DOT text | graph memory |
+|---|---|---|---|---|---|---|---|---|---|
+| 3,104 / 3,501 | 13.1 ms | 9.0 ms | 2.3 ms | 6.1 ms | 15.8 ms | 2.0 ms | 27.9 ms → 103 nodes | 36.2 ms | 4.9 MB |
+| 4,964 / 5,601 | 22.8 ms | 14.6 ms | 4.0 ms | 10.1 ms | 27.9 ms | 4.4 ms | 51.6 ms → 163 nodes | 55.1 ms | 7.8 MB |
+| 31,004 / 35,001 | 248.3 ms | 93.0 ms | 29.5 ms | 69.5 ms | 205.1 ms | 24.0 ms | 344.5 ms → 1,003 nodes | 335.0 ms | 48.6 MB |
+| 124,004 / 140,001 | 1.47 s | 767.5 ms | 124.5 ms | 275.3 ms | 836.1 ms | 95.5 ms | 1.37 s → 4,003 nodes | 1.31 s | 194.5 MB |
+
+### Where the time goes
+
+* **Everything before Graphviz is linear and cheap.** Loading, all passes and DOT
+  generation take well under 0.5 s on every real model. On the synthetic graphs the cost
+  grows roughly linearly: 40× more nodes (3.1 k → 124 k) costs about 50× more time for
+  every stage. At 124 k nodes / 140 k edges the complete overview pipeline takes 1.4 s and
+  the graph uses about 195 MB (≈ 1.6 kB per node with its edges, attributes and indexes).
+  `fold + hide` adds 16 MB of peak memory on top of that.
+* **Graphviz layout is the bottleneck.** `dot` is single-threaded and its crossing
+  minimisation and network-simplex ranking grow super-linearly. Graphs up to about 500
+  nodes lay out in under a second; the raw TinyLlama graph (3 k nodes) takes about 1.5–2
+  minutes, even with the cheaper settings below. That is about 3 000 times more than all
+  the graph processing before it. Simplifying first is the real fix: the 45-node overview
+  lays out in 0.36 s.
+* **Cheaper `dot` settings for large graphs.** From 800 nodes upwards (configurable with
+  `--large-graph-threshold`; `0` disables it), the renderer adds `mclimit=0.1 nslimit=2
+  nslimit1=2`. Measured on TinyLlama after fold + hide (1 528 nodes / 2 025 edges, no edge
+  labels):
+
+  | `dot` settings | layout time |
+  |---|---|
+  | Graphviz defaults | did not finish in 9 min (stopped) |
+  | `splines=line` only | did not finish in 9 min (stopped) |
+  | `mclimit=0.1 nslimit=2 nslimit1=2` (used automatically) | 15 s |
+  | same + `splines=line` | 10 s (straight edges, harder to read) |
+
+  With the default settings the raw TinyLlama graph had not finished after 55 minutes
+  (stopped). The cheaper settings produce a few more edge crossings, which matters little
+  at this size. Every attribute can be overridden with `--graph-attr KEY=VALUE`.
+* **Clusters cost layout time.** `group-scopes` clusters need `newrank=true`, otherwise
+  `dot` places the 22 layer clusters side by side. With clusters, the fold + hide
+  TinyLlama graph takes about 90 s instead of 13 s, so clusters are best used on a single
+  block (`select-nodes`) or on the overview.
+* **Two optimisations found by benchmarking.** (1) `collapse-scopes` originally computed a
+  convex hull per scope (quadratic overall: 148 s at 124 k nodes). It now plans all scopes
+  together with one quotient graph and Tarjan's SCC algorithm, which is O(V + E) per
+  round: 1.5 s. (2) `Graph.copy()` used `copy.deepcopy` (8.3 s at 124 k nodes). It now
+  shares the immutable `Edge`/`TensorInfo` objects and copies only the containers: 0.6–0.8 s.
 
 ---
 
@@ -478,9 +543,8 @@ that script; sizes and timings in `examples/svg/examples.json`).
   crossing minimisation grows super-linearly. Graphs of a few hundred nodes take under a
   second, the full 1.5–3 k-node TinyLlama graphs take minutes (see [Performance](#performance)),
   and the resulting SVGs are huge and hard to navigate. The intended workflow is
-  therefore to *simplify first* (overview, `select-nodes` for one block). Possible
-  improvements: cheaper `dot` settings by default for big graphs (`mclimit`, `nslimit`,
-  `splines=line`), the `sfdp`/ELK layouts, or an interactive web renderer (e.g. ELK.js or
+  therefore to *simplify first* (overview, `select-nodes` for one block). Large graphs
+  already get cheaper `dot` settings automatically. Possible improvements: the `sfdp`/ELK layouts, or an interactive web renderer (e.g. ELK.js or
   Cytoscape) with expand/collapse of scopes instead of static SVG.
 * **Scopes come from node names.** `group-scopes`/`collapse-scopes` need a regex that
   matches the exporter's naming (defaults fit Hugging Face/optimum and torchvision

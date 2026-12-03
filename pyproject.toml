@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 dependencies = ["openvino>=2024.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7", "numpy"]
+dev = ["pytest>=7", "pytest-cov", "numpy", "ruff", "mypy"]
 
 [project.scripts]
 model-graph-viewer = "mgv.cli:main"

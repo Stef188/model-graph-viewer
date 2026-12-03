@@ -202,6 +202,10 @@ class GraphvizRenderer(GraphRenderer):
         }
         if opts.large_graph_threshold and graph.num_nodes >= opts.large_graph_threshold:
             graph_attrs.update(FAST_LAYOUT_ATTRIBUTES)
+        if opts.clusters and any(node.visual.group for node in graph.nodes):
+            # Without global ranking dot ranks every cluster on its own, which can put
+            # consecutive clusters (decoder layers) side by side instead of one after another.
+            graph_attrs["newrank"] = "true"
         graph_attrs.update(opts.graph_attributes)
         lines.append("  graph [" + ", ".join(f"{k}={_q(str(v))}" for k, v in graph_attrs.items()) + "];")
         lines.append(

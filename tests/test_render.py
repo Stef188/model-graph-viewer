@@ -78,8 +78,10 @@ def test_clusters_from_visual_groups():
     b = g.add_node("layers.0/b", "Relu")
     g.add_edge(a.node_id, 0, b.node_id, 0)
     GroupScopesPass().apply(g)
-    assert "subgraph cluster_0" in GraphvizRenderer().to_dot(g)
-    assert "subgraph cluster" not in GraphvizRenderer(clusters=False).to_dot(g)
+    dot = GraphvizRenderer().to_dot(g)
+    assert "subgraph cluster_0" in dot and 'newrank="true"' in dot
+    plain = GraphvizRenderer(clusters=False).to_dot(g)
+    assert "subgraph cluster" not in plain and "newrank" not in plain
 
 
 def test_text_options():

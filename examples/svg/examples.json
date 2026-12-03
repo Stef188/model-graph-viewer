@@ -220,11 +220,11 @@
     "edges_loaded": 3741,
     "nodes_rendered": 70,
     "edges_rendered": 78,
-    "load_s": 0.154,
-    "transform_s": 0.019,
+    "load_s": 0.171,
+    "transform_s": 0.02,
     "dot_source_s": 0.001,
-    "layout_s": 0.387,
-    "svg_bytes": 173255
+    "layout_s": 0.383,
+    "svg_bytes": 172918
   },
   "tinyllama-int8/05_layer0_raw.svg": {
     "model": "tinyllama-int8",
@@ -300,11 +300,11 @@
     "edges_loaded": 4494,
     "nodes_rendered": 70,
     "edges_rendered": 78,
-    "load_s": 0.204,
-    "transform_s": 0.027,
+    "load_s": 0.2,
+    "transform_s": 0.026,
     "dot_source_s": 0.001,
-    "layout_s": 0.561,
-    "svg_bytes": 173599
+    "layout_s": 0.381,
+    "svg_bytes": 173186
   },
   "tinyllama-int8/04_overview.svg": {
     "model": "tinyllama-int8",
@@ -474,11 +474,11 @@
     "edges_loaded": 489,
     "nodes_rendered": 239,
     "edges_rendered": 278,
-    "load_s": 0.038,
-    "transform_s": 0.003,
-    "dot_source_s": 0.004,
-    "layout_s": 0.392,
-    "svg_bytes": 583935
+    "load_s": 0.035,
+    "transform_s": 0.002,
+    "dot_source_s": 0.003,
+    "layout_s": 0.493,
+    "svg_bytes": 590125
   },
   "minilm/04_overview.svg": {
     "model": "minilm",
@@ -513,5 +513,67 @@
     "dot_source_s": 0.001,
     "layout_s": 0.317,
     "svg_bytes": 120393
+  },
+  "tinyllama/01_raw.svg": {
+    "model": "tinyllama",
+    "description": "full graph, no passes",
+    "passes": [],
+    "render": {
+      "edge_labels": false
+    },
+    "nodes_loaded": 3168,
+    "edges_loaded": 3741,
+    "nodes_rendered": 3168,
+    "edges_rendered": 3741,
+    "load_s": 0.187,
+    "transform_s": 0.0,
+    "dot_source_s": 0.028,
+    "layout_s": 115.463,
+    "svg_bytes": 10388432
+  },
+  "tinyllama/02_hide_constants.svg": {
+    "model": "tinyllama",
+    "description": "required pass only: Convert nodes of fp16 weights stay behind",
+    "passes": [
+      {
+        "pass": "hide-constants"
+      }
+    ],
+    "render": {
+      "edge_labels": false
+    },
+    "nodes_loaded": 3168,
+    "edges_loaded": 3741,
+    "nodes_rendered": 1911,
+    "edges_rendered": 2429,
+    "load_s": 0.245,
+    "transform_s": 0.009,
+    "dot_source_s": 0.026,
+    "layout_s": 25.706,
+    "svg_bytes": 7830455
+  },
+  "tinyllama/03_fold_hide_constants.svg": {
+    "model": "tinyllama",
+    "description": "weight decompression folded as well",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      }
+    ],
+    "render": {
+      "edge_labels": false
+    },
+    "nodes_loaded": 3168,
+    "edges_loaded": 3741,
+    "nodes_rendered": 1528,
+    "edges_rendered": 2025,
+    "load_s": 0.238,
+    "transform_s": 0.022,
+    "dot_source_s": 0.023,
+    "layout_s": 13.357,
+    "svg_bytes": 5465738
   }
 }
