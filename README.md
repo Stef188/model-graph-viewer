@@ -34,6 +34,23 @@ Contents: [Getting started](#getting-started) · [CLI](#command-line-interface) 
 [Architecture](#architecture) · [Extensibility](#extensibility) · [Testing](#testing) ·
 [Performance](#performance) · [Examples](#examples) · [Known limitations](#known-limitations-and-possible-improvements)
 
+### Deliverables (assignment section 8)
+
+| Deliverable | Where |
+|---|---|
+| 1. Source code: library, CLI, model parsing, intermediate graph, passes, SVG rendering | [`src/model_graph_viewer/`](src/model_graph_viewer) (library), [`model_graph_viewer.py`](model_graph_viewer.py) (CLI entry point) |
+| 2. Unit and integration tests | [`tests/`](tests): graph, OpenVINO loader, passes, pipeline, custom passes, rendering, CLI end-to-end (96 tests) |
+| 3. Model examples (≥ 3 OpenVINO models incl. TinyLlama) | TinyLlama-1.1B-Chat-v1.0 (fp16 and INT8), ResNet-18, all-MiniLM-L6-v2, plus small generated models: [Example models](#example-models-tinyllama-resnet-18-minilm) |
+| 4. Generated SVG files, before and after | [`examples/svg/`](examples/svg), listed in [Examples](#examples) |
+| 5. README: Getting started | [Getting started](#getting-started) |
+| Usage examples (CLI and Python API, selecting and configuring passes) | [Command-line interface](#command-line-interface), [Python API](#python-api), [Transformation passes](#transformation-passes) |
+| Architecture | [Architecture](#architecture) |
+| Extensibility | [Extensibility](#extensibility): [new pass](#a-new-transformation-pass), [new model format](#a-new-model-format-eg-onnx) |
+| Testing | [Testing](#testing) |
+| Performance | [Performance](#performance) |
+| Known limitations | [Known limitations and possible improvements](#known-limitations-and-possible-improvements) |
+| Reproducibility | install and test: [Getting started](#getting-started); models: [`scripts/export_models.py`](scripts/export_models.py); all example SVGs: [`scripts/generate_examples.py`](scripts/generate_examples.py) |
+
 ---
 
 ## Getting started
