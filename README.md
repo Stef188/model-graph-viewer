@@ -12,9 +12,21 @@ model.xml ──► Loader ──► Graph ──► Pass 1 ─► Pass 2 ─►
                          framework objects)
 ```
 
-| TinyLlama-1.1B, raw (3 168 nodes, 3 741 edges) | after `fold-constant-subgraphs, hide-constants, collapse-scopes, detach-high-fanout` (45 nodes) |
+The two required passes on the graph from the assignment (`starter_code.py` rebuilt as an
+OpenVINO model), and on a graph with edge cases:
+
+| raw | `--passes hide-constants` | edge cases, `hide-constants,highlight` |
+|---|---|---|
+| <img src="examples/svg/toy/starter_raw.svg" width="220"> | <img src="examples/svg/toy/starter_hide_constants.svg" width="110"> | <img src="examples/svg/toy/edge_cases_hide_highlight.svg" width="290"> |
+| Constants are separate nodes | `[1]: fp32[768, 1024]` on the MatMul, port kept | `(shared: 2)` on both consumers; both nodes named `dup` red |
+
+TinyLlama-1.1B-Chat-v1.0: 3 168 nodes and 3 741 edges raw, 45 nodes after the custom
+passes (top parts shown; click an image for the full SVG):
+
+| raw decoder layer 0 (top part) | overview: `fold-constant-subgraphs, hide-constants, collapse-scopes, detach-high-fanout` |
 |---|---|
-| a wall of nodes, see [`examples/svg/tinyllama/01_raw.svg`](examples/svg/tinyllama/01_raw.svg) | [`examples/svg/tinyllama/04_overview.svg`](examples/svg/tinyllama/04_overview.svg) — inputs, RoPE, 22 decoder-layer boxes, final norm, `lm_head` |
+| [<img src="docs/images/tinyllama_layer0_raw_top.png" width="420">](examples/svg/tinyllama/05_layer0_raw.svg) | [<img src="docs/images/tinyllama_overview_top.png" width="420">](examples/svg/tinyllama/04_overview.svg) |
+| every weight is a Constant → Convert pair, every shape a Constant | inputs, RoPE, then one box per decoder layer (`layers.0` … `layers.21`), final norm, `lm_head` |
 
 Contents: [Getting started](#getting-started) · [CLI](#command-line-interface) ·
 [Python API](#python-api) · [Passes](#transformation-passes) ·
@@ -263,6 +275,10 @@ Why this is easier to read: the overview fits on one screen and shows the archit
 block at full detail, with RMSNorm, attention (q/k/v/o projections, RoPE, KV-cache concat
 with `Assign`, SDPA) and the SwiGLU MLP as labelled clusters. Each weight is a single
 `dtype[shape]` line instead of 2–5 nodes.
+
+| layer 0, simplified (top part: RMSNorm cluster, q/k/v projections highlighted, RoPE) |
+|---|
+| [<img src="docs/images/tinyllama_layer0_simplified_top.png" width="800">](examples/svg/tinyllama/06_layer0_simplified.svg) |
 
 ---
 
