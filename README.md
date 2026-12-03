@@ -499,8 +499,9 @@ TinyLlama: overview pipeline (fold, hide, collapse-scopes, detach-high-fanout, h
 
   | `dot` settings | layout time |
   |---|---|
-  | Graphviz defaults | did not finish in 9 min (stopped) |
-  | `splines=line` only | did not finish in 9 min (stopped) |
+  | Graphviz defaults | did not finish in 30 min (timeout) |
+  | `splines=line` only | did not finish in 30 min (timeout) |
+  | `remincross=false mclimit=0.1` | did not finish in 30 min (timeout) |
   | `mclimit=0.1 nslimit=2 nslimit1=2` (used automatically) | 15 s |
   | same + `splines=line` | 10 s (straight edges, harder to read) |
 
