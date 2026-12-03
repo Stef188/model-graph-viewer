@@ -1,0 +1,7 @@
+{
+  "passes": [
+    {"pass": "fold-constant-subgraphs"},
+    {"pass": "hide-constants"},
+    {"pass": "highlight", "enabled": false, "options": {"names": []}}
+  ]
+}

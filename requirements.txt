@@ -1,0 +1,4 @@
+# Runtime + tests. Graphviz itself (the `dot` executable) must be installed separately.
+openvino>=2024.0
+pytest>=7
+numpy

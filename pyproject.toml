@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-graph-viewer"
+version = "0.1.0"
+description = "Visualize neural network computational graphs with configurable transformation passes"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["openvino>=2024.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "numpy"]
+
+[project.scripts]
+model-graph-viewer = "mgv.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs downloaded models or long Graphviz runs"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# The labels intentionally use typographic characters (→, …, ←).
+ignore = ["RUF001", "RUF002", "RUF003", "E501"]
+
+[tool.ruff.lint.isort]
+force-single-line = true

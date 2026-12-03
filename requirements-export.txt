@@ -1,0 +1,5 @@
+# Only needed to download/export the example models (scripts/export_models.py).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+optimum-intel[openvino]

@@ -1,0 +1,517 @@
+{
+  "toy/starter_raw.svg": {
+    "model": "starter",
+    "description": "starter_code.py graph as an OpenVINO model",
+    "passes": [],
+    "render": {},
+    "nodes_loaded": 6,
+    "edges_loaded": 5,
+    "nodes_rendered": 6,
+    "edges_rendered": 5,
+    "load_s": 0.014,
+    "transform_s": 0.0,
+    "dot_source_s": 0.0,
+    "layout_s": 0.321,
+    "svg_bytes": 13001
+  },
+  "toy/starter_hide_constants.svg": {
+    "model": "starter",
+    "description": "Constant hiding",
+    "passes": [
+      {
+        "pass": "hide-constants"
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 6,
+    "edges_loaded": 5,
+    "nodes_rendered": 4,
+    "edges_rendered": 3,
+    "load_s": 0.003,
+    "transform_s": 0.0,
+    "dot_source_s": 0.0,
+    "layout_s": 0.288,
+    "svg_bytes": 7572
+  },
+  "toy/edge_cases_raw.svg": {
+    "model": "edge_cases",
+    "description": "Split ports, shared Constant, duplicate names, dynamic dims",
+    "passes": [],
+    "render": {},
+    "nodes_loaded": 12,
+    "edges_loaded": 13,
+    "nodes_rendered": 12,
+    "edges_rendered": 13,
+    "load_s": 0.004,
+    "transform_s": 0.0,
+    "dot_source_s": 0.0,
+    "layout_s": 0.304,
+    "svg_bytes": 28233
+  },
+  "toy/edge_cases_hide_highlight.svg": {
+    "model": "edge_cases",
+    "description": "shared marker + both nodes named 'dup' highlighted",
+    "passes": [
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "highlight",
+        "options": {
+          "names": [
+            "dup"
+          ]
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 12,
+    "edges_loaded": 13,
+    "nodes_rendered": 10,
+    "edges_rendered": 10,
+    "load_s": 0.003,
+    "transform_s": 0.0,
+    "dot_source_s": 0.0,
+    "layout_s": 0.287,
+    "svg_bytes": 22003
+  },
+  "toy/fp16_weights_raw.svg": {
+    "model": "fp16_weights",
+    "description": "",
+    "passes": [],
+    "render": {},
+    "nodes_loaded": 5,
+    "edges_loaded": 4,
+    "nodes_rendered": 5,
+    "edges_rendered": 4,
+    "load_s": 0.009,
+    "transform_s": 0.0,
+    "dot_source_s": 0.0,
+    "layout_s": 0.305,
+    "svg_bytes": 10205
+  },
+  "toy/fp16_weights_fold.svg": {
+    "model": "fp16_weights",
+    "description": "Constant->Convert folded into the MatMul",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 5,
+    "edges_loaded": 4,
+    "nodes_rendered": 3,
+    "edges_rendered": 2,
+    "load_s": 0.003,
+    "transform_s": 0.0,
+    "dot_source_s": 0.0,
+    "layout_s": 0.289,
+    "svg_bytes": 5717
+  },
+  "tinyllama/04_overview.svg": {
+    "model": "tinyllama",
+    "description": "custom passes: one box per decoder layer, shared tensors detached",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "collapse-scopes",
+        "options": {
+          "pattern": "__module\\.(?:model\\.)?(layers\\.\\d+|norm|rotary_emb|embed_tokens)\\b"
+        }
+      },
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 5
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 3168,
+    "edges_loaded": 3741,
+    "nodes_rendered": 45,
+    "edges_rendered": 47,
+    "load_s": 0.157,
+    "transform_s": 0.021,
+    "dot_source_s": 0.001,
+    "layout_s": 0.324,
+    "svg_bytes": 128700
+  },
+  "tinyllama/05_layer0_raw.svg": {
+    "model": "tinyllama",
+    "description": "decoder layer 0 (+1 hop of context) without simplification",
+    "passes": [
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 5
+        }
+      },
+      {
+        "pass": "select-nodes",
+        "options": {
+          "pattern": "\\.layers\\.0\\.",
+          "context": 1
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 3168,
+    "edges_loaded": 3741,
+    "nodes_rendered": 128,
+    "edges_rendered": 135,
+    "load_s": 0.149,
+    "transform_s": 0.008,
+    "dot_source_s": 0.001,
+    "layout_s": 0.355,
+    "svg_bytes": 310065
+  },
+  "tinyllama/06_layer0_simplified.svg": {
+    "model": "tinyllama",
+    "description": "layer 0: constants folded, sub-modules clustered, projections and SDPA highlighted",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 5
+        }
+      },
+      {
+        "pass": "select-nodes",
+        "options": {
+          "pattern": "\\.layers\\.0\\.",
+          "context": 1
+        }
+      },
+      {
+        "pass": "group-scopes",
+        "options": {
+          "pattern": "layers\\.0\\.(self_attn|mlp|input_layernorm|post_attention_layernorm)"
+        }
+      },
+      {
+        "pass": "highlight",
+        "options": {
+          "names": [
+            ".*ScaledDotProductAttention.*",
+            ".*_proj/.*MatMul"
+          ],
+          "regex": true
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 3168,
+    "edges_loaded": 3741,
+    "nodes_rendered": 70,
+    "edges_rendered": 78,
+    "load_s": 0.154,
+    "transform_s": 0.019,
+    "dot_source_s": 0.001,
+    "layout_s": 0.387,
+    "svg_bytes": 173255
+  },
+  "tinyllama-int8/05_layer0_raw.svg": {
+    "model": "tinyllama-int8",
+    "description": "u8 weights with Convert/Subtract/Multiply decompression",
+    "passes": [
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 5
+        }
+      },
+      {
+        "pass": "select-nodes",
+        "options": {
+          "pattern": "\\.layers\\.0\\.",
+          "context": 1
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 3921,
+    "edges_loaded": 4494,
+    "nodes_rendered": 169,
+    "edges_rendered": 176,
+    "load_s": 0.188,
+    "transform_s": 0.01,
+    "dot_source_s": 0.002,
+    "layout_s": 0.374,
+    "svg_bytes": 410893
+  },
+  "tinyllama-int8/06_layer0_simplified.svg": {
+    "model": "tinyllama-int8",
+    "description": "decompression chains folded into '[1]: u8→fp32[...]' rows",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 5
+        }
+      },
+      {
+        "pass": "select-nodes",
+        "options": {
+          "pattern": "\\.layers\\.0\\.",
+          "context": 1
+        }
+      },
+      {
+        "pass": "group-scopes",
+        "options": {
+          "pattern": "layers\\.0\\.(self_attn|mlp|input_layernorm|post_attention_layernorm)"
+        }
+      },
+      {
+        "pass": "highlight",
+        "options": {
+          "names": [
+            ".*ScaledDotProductAttention.*",
+            ".*_proj/.*MatMul"
+          ],
+          "regex": true
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 3921,
+    "edges_loaded": 4494,
+    "nodes_rendered": 70,
+    "edges_rendered": 78,
+    "load_s": 0.204,
+    "transform_s": 0.027,
+    "dot_source_s": 0.001,
+    "layout_s": 0.561,
+    "svg_bytes": 173599
+  },
+  "tinyllama-int8/04_overview.svg": {
+    "model": "tinyllama-int8",
+    "description": "",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "collapse-scopes",
+        "options": {
+          "pattern": "__module\\.(?:model\\.)?(layers\\.\\d+|norm|rotary_emb|embed_tokens)\\b"
+        }
+      },
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 5
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 3921,
+    "edges_loaded": 4494,
+    "nodes_rendered": 45,
+    "edges_rendered": 47,
+    "load_s": 0.256,
+    "transform_s": 0.033,
+    "dot_source_s": 0.001,
+    "layout_s": 0.314,
+    "svg_bytes": 128780
+  },
+  "resnet18/01_raw.svg": {
+    "model": "resnet18",
+    "description": "",
+    "passes": [],
+    "render": {},
+    "nodes_loaded": 98,
+    "edges_loaded": 105,
+    "nodes_rendered": 98,
+    "edges_rendered": 105,
+    "load_s": 0.011,
+    "transform_s": 0.0,
+    "dot_source_s": 0.002,
+    "layout_s": 0.32,
+    "svg_bytes": 238204
+  },
+  "resnet18/02_fold_hide_constants.svg": {
+    "model": "resnet18",
+    "description": "",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 98,
+    "edges_loaded": 105,
+    "nodes_rendered": 52,
+    "edges_rendered": 59,
+    "load_s": 0.012,
+    "transform_s": 0.0,
+    "dot_source_s": 0.001,
+    "layout_s": 0.299,
+    "svg_bytes": 128834
+  },
+  "resnet18/03_blocks.svg": {
+    "model": "resnet18",
+    "description": "one box per BasicBlock, layer3.0 highlighted",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "collapse-scopes",
+        "options": {
+          "pattern": "__module\\.(layer\\d\\.\\d)\\b"
+        }
+      },
+      {
+        "pass": "highlight",
+        "options": {
+          "names": [
+            "layer3.0"
+          ]
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 98,
+    "edges_loaded": 105,
+    "nodes_rendered": 17,
+    "edges_rendered": 16,
+    "load_s": 0.012,
+    "transform_s": 0.001,
+    "dot_source_s": 0.0,
+    "layout_s": 0.295,
+    "svg_bytes": 35452
+  },
+  "minilm/01_raw.svg": {
+    "model": "minilm",
+    "description": "",
+    "passes": [],
+    "render": {
+      "edge_labels": false
+    },
+    "nodes_loaded": 444,
+    "edges_loaded": 489,
+    "nodes_rendered": 444,
+    "edges_rendered": 489,
+    "load_s": 0.038,
+    "transform_s": 0.0,
+    "dot_source_s": 0.007,
+    "layout_s": 0.452,
+    "svg_bytes": 1077680
+  },
+  "minilm/02_hide_constants.svg": {
+    "model": "minilm",
+    "description": "",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 444,
+    "edges_loaded": 489,
+    "nodes_rendered": 239,
+    "edges_rendered": 278,
+    "load_s": 0.036,
+    "transform_s": 0.002,
+    "dot_source_s": 0.004,
+    "layout_s": 0.427,
+    "svg_bytes": 582474
+  },
+  "minilm/03_grouped_layers.svg": {
+    "model": "minilm",
+    "description": "each encoder layer drawn as a cluster",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "group-scopes",
+        "options": {
+          "pattern": "encoder\\.layer\\.\\d+"
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 444,
+    "edges_loaded": 489,
+    "nodes_rendered": 239,
+    "edges_rendered": 278,
+    "load_s": 0.038,
+    "transform_s": 0.003,
+    "dot_source_s": 0.004,
+    "layout_s": 0.392,
+    "svg_bytes": 583935
+  },
+  "minilm/04_overview.svg": {
+    "model": "minilm",
+    "description": "",
+    "passes": [
+      {
+        "pass": "fold-constant-subgraphs"
+      },
+      {
+        "pass": "hide-constants"
+      },
+      {
+        "pass": "collapse-scopes",
+        "options": {
+          "pattern": "__module\\.(embeddings|encoder\\.layer\\.\\d+)\\b"
+        }
+      },
+      {
+        "pass": "detach-high-fanout",
+        "options": {
+          "min_consumers": 4
+        }
+      }
+    ],
+    "render": {},
+    "nodes_loaded": 444,
+    "edges_loaded": 489,
+    "nodes_rendered": 51,
+    "edges_rendered": 60,
+    "load_s": 0.036,
+    "transform_s": 0.006,
+    "dot_source_s": 0.001,
+    "layout_s": 0.317,
+    "svg_bytes": 120393
+  }
+}

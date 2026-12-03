@@ -1,0 +1,8 @@
+{
+  "passes": [
+    {"pass": "fold-constant-subgraphs"},
+    {"pass": "hide-constants"},
+    {"pass": "collapse-scopes", "options": {"pattern": "__module\\.(?:model\\.)?(layers\\.\\d+|norm|rotary_emb|embed_tokens)\\b"}},
+    {"pass": "detach-high-fanout", "options": {"min_consumers": 5}}
+  ]
+}

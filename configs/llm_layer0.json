@@ -1,0 +1,10 @@
+{
+  "passes": [
+    {"pass": "fold-constant-subgraphs"},
+    {"pass": "hide-constants"},
+    {"pass": "detach-high-fanout", "options": {"min_consumers": 5}},
+    {"pass": "select-nodes", "options": {"pattern": "\\.layers\\.0\\.", "context": 1}},
+    {"pass": "group-scopes", "options": {"pattern": "layers\\.0\\.(self_attn|mlp|input_layernorm|post_attention_layernorm)"}},
+    {"pass": "highlight", "options": {"names": [".*ScaledDotProductAttention.*", ".*_proj/.*MatMul"], "regex": true}}
+  ]
+}
